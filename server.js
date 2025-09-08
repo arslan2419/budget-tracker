@@ -25,8 +25,11 @@ app.use(cookieParser());
 app.use("/auth", require("./routes/auth"));
 app.use("/refresh", require("./routes/refresh"));
 app.use("/logout", require("./routes/logout"));
-app.use(verifyJWT);
+// app.use(verifyJWT);
 app.use("/budget", require("./routes/budget"));
+app.use("/fiter_budget", require("./routes/filterBudget"));
+app.use("/export_budget", require("./routes/exportBudget"));
+app.use("/fiter_category", require("./routes/filterCategory"));
 app.use("/budget_category", require("./routes/budgetCategory"));
 
 app.all("/{*any}", (req, res, next) => {
@@ -34,7 +37,7 @@ app.all("/{*any}", (req, res, next) => {
   next();
 });
 mongoose.connection.once("open", () => {
-  console.log("connnection created with db");
+  // console.log("connnection created with db");
   app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 });
 

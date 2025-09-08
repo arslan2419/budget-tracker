@@ -7,6 +7,7 @@ const budgetSchema = new mongoose.Schema(
     budgetPrice: { type: Number, required: true },
     budgetCategoryId: { type: String, required: true },
     description: { type: String, required: true },
+    userId: { type: String, required: true },
   },
   { timestamps: true }
 );

@@ -21,7 +21,7 @@ const handleLogin = async (req, res) => {
       username: foundUser.username,
     },
     process.env.ACCESS_TOKEN_SECRET,
-    { expiresIn: "100s" }
+    { expiresIn: "1d" }
   );
 
   const refreshToken = jwt.sign(
@@ -41,8 +41,12 @@ const handleLogin = async (req, res) => {
     sameSite: "None",
     maxAge: 24 * 60 * 60 * 1000,
   });
+  const returnedUser = {
+    id: foundUser?._id,
+    accessToken,
+  };
   // console.log("finalUser ", result);
-  res.status(200).json({ message: accessToken });
+  res.status(200).json({ message: returnedUser });
   // foundUser.refreshToken = refreshToken;
   // const result = await finalUser.save();
 

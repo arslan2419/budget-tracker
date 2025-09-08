@@ -8,9 +8,9 @@ const {
 const router = express.Router();
 
 // router.route("/", (req, res) => {});
+router.post("/login", handleLogin);
 router
   .route("/")
-  .get(handleLogin)
   .put(handleUpdateAcc)
   .delete(handleDeleteAcc)
   .post(handleSignUp);

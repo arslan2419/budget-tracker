@@ -1,8 +1,23 @@
 const BudgetCategory = require("../models/budgetCategoryModel");
+const User = require("../models/userModel");
 const { v4: uuidv4 } = require("uuid");
 const getAllCategory = async (req, res) => {
+  const cookies = req.cookies;
+  if (!cookies?.jwt)
+    return res.status(401).json({ message: "No Cookies Found!" });
+
+  const refreshToken = cookies.jwt;
+  if (!refreshToken)
+    return res.status(401).json({ message: "No Refresh Token Found!" });
+
+  const foundUser = await User.findOne({ refreshToken }).exec();
+  if (!foundUser)
+    return res.status(400).json({ message: "Fields are Required is Required" });
+
   try {
-    const allCategories = await BudgetCategory.find();
+    const allCategories = await BudgetCategory.find({
+      userId: foundUser?._id,
+    });
     res.status(200).json({ message: allCategories });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -10,13 +25,25 @@ const getAllCategory = async (req, res) => {
 };
 
 const createNewCategory = async (req, res) => {
+  const cookies = req.cookies;
+  if (!cookies?.jwt)
+    return res.status(401).json({ message: "No Cookies Found!" });
+
+  const refreshToken = cookies.jwt;
+  if (!refreshToken)
+    return res.status(401).json({ message: "No Refresh Token Found!" });
+
+  const foundUser = await User.findOne({ refreshToken }).exec();
+  if (!foundUser)
+    return res.status(400).json({ message: "Fields are Required is Required" });
   const { categoryName } = req.body;
   if (!categoryName)
-    return res.status(400).json({ message: "Category Name is Required" });
+    return res.status(400).json({ message: "Fields are Required is Required" });
 
   try {
     const findExisting = await BudgetCategory.findOne({
       categoryName: categoryName,
+      userId: foundUser._id,
     }).exec();
     if (findExisting)
       return res
@@ -25,6 +52,7 @@ const createNewCategory = async (req, res) => {
 
     const createdPayload = {
       id: uuidv4(),
+      userId: userId,
       categoryName: categoryName,
     };
 
@@ -36,6 +64,18 @@ const createNewCategory = async (req, res) => {
 };
 
 const updateExistingCategory = async (req, res) => {
+  //   const cookies = req.cookies;
+  //   if (!cookies?.jwt)
+  //     return res.status(401).json({ message: "No Cookies Found!" });
+
+  //   const refreshToken = cookies.jwt;
+  //   if (!refreshToken)
+  //     return res.status(401).json({ message: "No Refresh Token Found!" });
+
+  //   const foundUser = await User.findOne({ refreshToken }).exec();
+  //   if (!foundUser)
+  //     return res.status(400).json({ message: "Fields are Required is Required" });
+
   const { id, categoryName } = req.body;
   if (!id || !categoryName)
     return res
@@ -66,11 +106,14 @@ const updateExistingCategory = async (req, res) => {
 };
 
 const deleteExistingCategory = async (req, res) => {
-  const { id } = req.body;
+  const { id, userId } = req.body;
   if (!id) return res.status(400).json({ message: "Id is required!" });
 
   try {
-    const idFound = await BudgetCategory.findOne({ _id: id }).exec();
+    const idFound = await BudgetCategory.findOne({
+      _id: id,
+      userId: userId,
+    }).exec();
     if (!idFound)
       return res
         .status(401)
